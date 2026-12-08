@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - Bereich</title>
+    <script src="https://unpkg.com" type="text/javascript"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -23,8 +24,8 @@
                     <li><a href="hypertherm.html" class="nav-link">Hypertherm</a></li>
                     <li><a href="kennametal.html" class="nav-link">Kennametal</a></li>
                     <li><a href="sonstige.html" class="nav-link">Sonstige</a></li>
-                    <li><a href="blech.html" class="nav-link">Blech</a></li>
-                    <li><a href="admin.html" class="nav-link">Admin</a></li>
+                    <!-- <li><a href="blech.html" class="nav-link">Blech</a></li> -->
+                    <!-- <li><a href="admin.html" class="nav-link">Admin</a></li> -->
                 </ul>
             </nav>
         </div>
@@ -51,7 +52,7 @@
                     <option value="system_3">Kennametal Gemini</option>
                     <option value="system_4">Kennametal S+B</option>
                     <option value="system_5">Fräser</option>
-                    <option value="system_6">Blech</option>
+                    <!-- <option value="system_6">Blech</option> -->
                 </select>
             </div>
 
@@ -74,6 +75,14 @@
 
                 <label for="admin-comp-artnr">Artikelnummer / Bezeichnung:</label>
                 <input type="text" id="admin-comp-artnr" placeholder="z.B. 220193">
+                <label for="admin-comp-barcode">Barcode (optional):</label>
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="admin-comp-barcode" placeholder="z.B. 5397486">
+                    <button type="button" id="admin-scan-barcode-btn" class="btn"
+                        style="padding: 0.5rem 1rem;">📷</button>
+                </div>
+                <div id="admin-reader" style="width: 100%; max-width: 350px; margin-top: 0.5rem; display: none;"></div>
+
             </div>
 
             <!-- CONTAINER 2: Exklusiv für das Blechsystem (System 6) -->

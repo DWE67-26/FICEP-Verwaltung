@@ -1446,7 +1446,7 @@ document.addEventListener("DOMContentLoaded", () => {
       handleCompSelection();
     }
 
-    // KORREKTUR: Dicke wird nun sauber gesplittet und befüllt
+    // KORREKTUR: Dicke und Barcode werden sauber ausgelesen und befüllt
     function handleCompSelection() {
       const hyperthermData = getMasterData();
       const system = adminSystemSelect.value;
@@ -1454,7 +1454,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const selectedComp = adminExistCompSelect.value;
 
       if (selectedComp === "_NEU_") {
-        fillInputs("", "", "", "", "");
+        fillInputs("", "", "", "", "", "");
       } else {
         const ampereRow = hyperthermData[system].find(
           (item) => item.ampere === ampere,
@@ -1469,13 +1469,25 @@ document.addEventListener("DOMContentLoaded", () => {
             comp.material || "",
             comp.oberflaeche || "",
             dicke,
+            comp.barcode || "", // <-- Neu: Barcode übergeben
           );
         }
       }
     }
 
-    function fillInputs(name, artnr, material, oberflaeche, dicke) {
+    function fillInputs(
+      name,
+      artnr,
+      material,
+      oberflaeche,
+      dicke,
+      barcode = "",
+    ) {
       if (adminCompNameInput) adminCompNameInput.value = name;
+
+      // Barcode-Feld befüllen bzw. leeren
+      const barcodeInput = document.getElementById("admin-comp-barcode");
+      if (barcodeInput) barcodeInput.value = barcode;
 
       // Werte in die Dropdowns oder Textfelder setzen
       const matSelect = document.getElementById("admin-comp-material");
@@ -1508,6 +1520,10 @@ document.addEventListener("DOMContentLoaded", () => {
         let compMaterial = "";
         let compOberflaeche = "";
         let dickeNum = 0;
+
+        // Barcode-Feld auslesen (falls vorhanden)
+        const barcodeInput = document.getElementById("admin-comp-barcode");
+        const compBarcode = barcodeInput ? barcodeInput.value.trim() : "";
 
         if (system === "system_6") {
           const dickeInput = document.getElementById("admin-comp-dicke");
@@ -1585,6 +1601,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
           ampereRow.komponenten[compName] = {
             artnr: compArtNr,
+            barcode: compBarcode, // <-- Speichert den gescannten/eingegebenen Barcode
             bestand: alterBestand,
             bestellen: alteBestellung,
           };
@@ -1723,6 +1740,155 @@ document.addEventListener("DOMContentLoaded", () => {
         reader.readAsText(targetFile);
       });
       input.click();
+    });
+  }
+  // ==========================================================================
+  // KAMERA BARCODE-SCANNER (LAGER & ADMIN)
+  // ==========================================================================
+  let html5QrCode = null;
+  let letzterScanZeit = 0; // Verhindert doppeltes Zählen innerhalb von 2 Sekunden
+
+  function starteKameraScanner(
+    readerElementId,
+    onSuccessCallback,
+    stopBtn = null,
+    startBtn = null,
+  ) {
+    const readerEl = document.getElementById(readerElementId);
+    if (!readerEl) return;
+
+    readerEl.style.display = "block";
+    if (startBtn) startBtn.style.display = "none";
+    if (stopBtn) stopBtn.style.display = "inline-block";
+
+    html5QrCode = new Html5Qrcode(readerElementId);
+
+    // Rückkamera bevorzugen ("environment")
+    html5QrCode
+      .start(
+        { facingMode: "environment" },
+        {
+          fps: 10,
+          qrbox: { width: 250, height: 120 }, // Querformat optimal für 1D-Barcodes wie auf Kennametal-Boxen
+        },
+        (decodedText) => {
+          const jetzt = Date.now();
+          if (jetzt - letzterScanZeit < 2000) return; // 2 Sek. Cooldown
+          letzterScanZeit = jetzt;
+
+          // Kurzes Vibrations-Feedback auf Smartphones
+          if (navigator.vibrate) navigator.vibrate(100);
+
+          onSuccessCallback(decodedText.trim());
+        },
+        (errorMessage) => {
+          // Laufende Scan-Fehler (kein Barcode im Bild) ignorieren
+        },
+      )
+      .catch((err) => {
+        alert(
+          "Kamera konnte nicht gestartet werden. Bitte HTTPS nutzen und Berechtigung erteilen.\nFehler: " +
+            err,
+        );
+      });
+  }
+
+  function stoppeKameraScanner(
+    readerElementId,
+    stopBtn = null,
+    startBtn = null,
+  ) {
+    if (html5QrCode) {
+      html5QrCode
+        .stop()
+        .then(() => {
+          html5QrCode.clear();
+          const readerEl = document.getElementById(readerElementId);
+          if (readerEl) readerEl.style.display = "none";
+          if (startBtn) startBtn.style.display = "inline-block";
+          if (stopBtn) stopBtn.style.display = "none";
+        })
+        .catch((err) => console.error(err));
+    }
+  }
+
+  // --- 1. Scanner auf den Lager-Seiten (Bestand +1) ---
+  const startScanBtn = document.getElementById("start-scan-btn");
+  const stopScanBtn = document.getElementById("stop-scan-btn");
+
+  if (startScanBtn && stopScanBtn) {
+    startScanBtn.addEventListener("click", () => {
+      starteKameraScanner(
+        "reader",
+        (gescannterCode) => {
+          const data = getMasterData();
+          let treffer = null;
+
+          // Alle Systeme durchsuchen
+          Object.entries(data).forEach(([sysKey, sysListe]) => {
+            sysListe.forEach((zeile) => {
+              Object.entries(zeile.komponenten).forEach(([compName, info]) => {
+                if (
+                  info.barcode === gescannterCode ||
+                  info.artnr === gescannterCode
+                ) {
+                  info.bestand = (info.bestand || 0) + 1;
+                  treffer = {
+                    sysKey,
+                    ampere: zeile.ampere,
+                    compName,
+                    neuerBestand: info.bestand,
+                  };
+                }
+              });
+            });
+          });
+
+          if (treffer) {
+            saveMasterData(data);
+
+            // Falls das gescannte Teil zum aktuellen System auf der Seite gehört, Tabelle aktualisieren
+            if (
+              systemSelect &&
+              Array.from(systemSelect.options).some(
+                (o) => o.value === treffer.sysKey,
+              )
+            ) {
+              systemSelect.value = treffer.sysKey;
+              updateAmpereOptions();
+              ampereSelect.value = treffer.ampere;
+              renderTable();
+            }
+
+            alert(
+              `✅ +1 eingebucht!\nTeil: ${treffer.compName} (${treffer.ampere})\nNeuer Bestand: ${treffer.neuerBestand}`,
+            );
+          } else {
+            alert(
+              `❌ Barcode "${gescannterCode}" nicht gefunden.\nBitte zuerst im Admin-Bereich hinterlegen.`,
+            );
+          }
+        },
+        stopScanBtn,
+        startScanBtn,
+      );
+    });
+
+    stopScanBtn.addEventListener("click", () => {
+      stoppeKameraScanner("reader", stopScanBtn, startScanBtn);
+    });
+  }
+
+  // --- 2. Scanner im Admin-Bereich (Barcode in das Formular übernehmen) ---
+  const adminScanBtn = document.getElementById("admin-scan-barcode-btn");
+  const adminBarcodeInput = document.getElementById("admin-comp-barcode");
+
+  if (adminScanBtn && adminBarcodeInput) {
+    adminScanBtn.addEventListener("click", () => {
+      starteKameraScanner("admin-reader", (gescannterCode) => {
+        adminBarcodeInput.value = gescannterCode;
+        stoppeKameraScanner("admin-reader");
+      });
     });
   }
 });

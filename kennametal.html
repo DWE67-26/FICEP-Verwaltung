@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kennametal Verwaltung</title>
+    <script src="https://unpkg.com" type="text/javascript"></script>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -20,7 +21,7 @@
                     <li><a href="hypertherm.html" class="nav-link">Hypertherm</a></li>
                     <li><a href="kennametal.html" class="nav-link">Kennametal</a></li>
                     <li><a href="sonstige.html" class="nav-link">Sonstige</a></li>
-                    <li><a href="blech.html" class="nav-link">Blech</a></li>
+                    <!-- <li><a href="blech.html" class="nav-link">Blech</a></li> -->
                     <li><a href="admin.html" class="nav-link">Admin</a></li>
                 </ul>
             </nav>
@@ -30,6 +31,12 @@
     <main id="kennametal-page" class="page-content">
         <div class="table-dashboard">
             <h2>Kennametal Komponenten</h2>
+            <div style="text-align: center; margin-bottom: 1.5rem;">
+                <button id="start-scan-btn" class="btn">📷 Barcode scannen (+1 Bestand)</button>
+                <button id="stop-scan-btn" class="btn" style="display: none; background-color: #dc3545;">❌ Kamera
+                    schließen</button>
+                <div id="reader" style="width: 100%; max-width: 400px; margin: 1rem auto; display: none;"></div>
+            </div>
 
             <!-- Filter-Bereich -->
             <div class="filter-container">
@@ -46,7 +53,6 @@
                         <!-- Wird dynamisch per JS befüllt -->
                     </select>
                 </div>
-
             </div>
 
             <!-- Dynamische Tabelle -->
