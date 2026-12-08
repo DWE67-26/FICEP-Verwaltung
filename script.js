@@ -1754,6 +1754,14 @@ document.addEventListener("DOMContentLoaded", () => {
     stopBtn = null,
     startBtn = null,
   ) {
+    // 1. Prüfen, ob die Bibliothek im HTML richtig geladen wurde
+    if (typeof Html5Qrcode === "undefined") {
+      alert(
+        "Fehler: Die Scanner-Bibliothek wurde nicht geladen! Bitte prüfe den <script>-Link im HTML.",
+      );
+      return;
+    }
+
     const readerEl = document.getElementById(readerElementId);
     if (!readerEl) return;
 
@@ -1763,31 +1771,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
     html5QrCode = new Html5Qrcode(readerElementId);
 
-    // Rückkamera bevorzugen ("environment")
     html5QrCode
       .start(
         { facingMode: "environment" },
         {
           fps: 10,
-          qrbox: { width: 250, height: 120 }, // Querformat optimal für 1D-Barcodes wie auf Kennametal-Boxen
+          qrbox: { width: 250, height: 120 },
         },
         (decodedText) => {
           const jetzt = Date.now();
-          if (jetzt - letzterScanZeit < 2000) return; // 2 Sek. Cooldown
+          if (jetzt - letzterScanZeit < 2000) return;
           letzterScanZeit = jetzt;
 
-          // Kurzes Vibrations-Feedback auf Smartphones
           if (navigator.vibrate) navigator.vibrate(100);
-
           onSuccessCallback(decodedText.trim());
         },
         (errorMessage) => {
-          // Laufende Scan-Fehler (kein Barcode im Bild) ignorieren
+          // Laufende Scan-Versuche ignorieren
         },
       )
       .catch((err) => {
+        // Bei Fehler: Kamera-Box & Buttons sauber zurücksetzen
+        readerEl.style.display = "none";
+        if (startBtn) startBtn.style.display = "inline-block";
+        if (stopBtn) stopBtn.style.display = "none";
+
         alert(
-          "Kamera konnte nicht gestartet werden. Bitte HTTPS nutzen und Berechtigung erteilen.\nFehler: " +
+          "Kamera-Zugriff blockiert!\n\n" +
+            "Mögliche Gründe:\n" +
+            "1. Seite läuft nicht über https://\n" +
+            "2. Kamera-Berechtigung im Browser verweigert\n\n" +
+            "Details: " +
             err,
         );
       });
