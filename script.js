@@ -143,6 +143,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KTFST08000HPLMKCMS15",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KTFS080R05SS10M", bestand: 0, bestellen: 0 },
@@ -154,6 +155,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KTFST10000HPLMKCMS15",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KTFS100R05SS12M", bestand: 0, bestellen: 0 },
@@ -165,6 +167,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM1250HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM125R5WN16M", bestand: 0, bestellen: 0 },
@@ -176,6 +179,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM1400HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM140R5WN16M", bestand: 0, bestellen: 0 },
@@ -187,6 +191,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM1500HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM150R5WN20M", bestand: 0, bestellen: 0 },
@@ -198,6 +203,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM1650HPGMKCPM45 ",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM165R5WN20M ", bestand: 0, bestellen: 0 },
@@ -209,6 +215,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM1700HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM170R5WN20M", bestand: 0, bestellen: 0 },
@@ -220,6 +227,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM1800HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM180R5WN20M", bestand: 0, bestellen: 0 },
@@ -231,6 +239,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM2000HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM200R5WN25M", bestand: 0, bestellen: 0 },
@@ -242,6 +251,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM2200HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM220R5WN25M", bestand: 0, bestellen: 0 },
@@ -253,6 +263,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM2300HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM230R5WN25M", bestand: 0, bestellen: 0 },
@@ -264,6 +275,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM2500HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM250R5WN32M", bestand: 0, bestellen: 0 },
@@ -275,6 +287,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM2600HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM260R3WN32M", bestand: 0, bestellen: 0 },
@@ -286,6 +299,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM2800HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM280R3WN32M", bestand: 0, bestellen: 0 },
@@ -297,6 +311,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM2818HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM280R3WN32M", bestand: 0, bestellen: 0 },
@@ -308,6 +323,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM3000HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM300R5WN32M", bestand: 0, bestellen: 0 },
@@ -319,6 +335,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM3200HPGMKC7315",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM320R3WN32M", bestand: 0, bestellen: 0 },
@@ -330,6 +347,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM3800HPGMKC7315",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM380R3WN32M", bestand: 0, bestellen: 0 },
@@ -343,6 +361,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KTFST08000HPLMKCMS15",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KTFS080R05SS10M", bestand: 0, bestellen: 0 },
@@ -354,6 +373,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KTFST10000HPLMKCMS15",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KTFS100R05SS12M", bestand: 0, bestellen: 0 },
@@ -365,6 +385,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM1250HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM125R5WN16M", bestand: 0, bestellen: 0 },
@@ -376,6 +397,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM1400HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM140R5WN16M", bestand: 0, bestellen: 0 },
@@ -387,6 +409,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM1500HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM150R5WN20M", bestand: 0, bestellen: 0 },
@@ -398,6 +421,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM1650HPGMKCPM45 ",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM165R5WN20M ", bestand: 0, bestellen: 0 },
@@ -409,6 +433,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM1700HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM170R5WN20M", bestand: 0, bestellen: 0 },
@@ -420,6 +445,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM1800HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM180R5WN20M", bestand: 0, bestellen: 0 },
@@ -431,6 +457,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM2000HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM200R5WN25M", bestand: 0, bestellen: 0 },
@@ -442,6 +469,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM2200HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM220R5WN25M", bestand: 0, bestellen: 0 },
@@ -453,6 +481,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM2300HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM230R5WN25M", bestand: 0, bestellen: 0 },
@@ -464,6 +493,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM2500HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM250R5WN32M", bestand: 0, bestellen: 0 },
@@ -475,6 +505,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM2600HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM260R3WN32M", bestand: 0, bestellen: 0 },
@@ -486,6 +517,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM2800HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM280R3WN32M", bestand: 0, bestellen: 0 },
@@ -497,6 +529,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM2818HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM280R3WN32M", bestand: 0, bestellen: 0 },
@@ -508,6 +541,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM3000HPGMKCPM45",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM300R5WN32M", bestand: 0, bestellen: 0 },
@@ -519,6 +553,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM3200HPGMKC7315",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM320R3WN32M", bestand: 0, bestellen: 0 },
@@ -530,6 +565,7 @@ const defaultHyperthermData = {
         Bohrspitzen: {
           artnr: "KE-KSEM3800HPGMKC7315",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Bohrkörper: { artnr: "KE-KSEM380R3WN32M", bestand: 0, bestellen: 0 },
@@ -543,6 +579,7 @@ const defaultHyperthermData = {
         Fräser: {
           artnr: "KE-RUDC0800B3BN-KCPM15",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
       },
@@ -553,11 +590,13 @@ const defaultHyperthermData = {
         Fräser: {
           artnr: "KE-25Y03R035M12SWP05",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Wendeplatten: {
           artnr: "KE-WPMT05X315ZZERGPKC522M",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
       },
@@ -568,11 +607,13 @@ const defaultHyperthermData = {
         Fräser: {
           artnr: "KE-25Y03R035M12SWP05",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         "Wendeplatte SEHT PTT35": {
           artnr: "Karcher 4215981110",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
       },
@@ -583,11 +624,13 @@ const defaultHyperthermData = {
         Fräser: {
           artnr: "KE-KSSM88D063Z05SN10",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
         Wendeschneidplatten: {
           artnr: "SNPJ10T308SNGD KCPM40",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
       },
@@ -598,6 +641,7 @@ const defaultHyperthermData = {
         Wendeplatten: {
           artnr: "NO-CGX1242TIN",
           bestand: 0,
+          barcode: "",
           bestellen: 0,
         },
       },
@@ -613,6 +657,7 @@ const defaultHyperthermData = {
           material: "Stahl",
           oberflaeche: "Blank",
           bestand: 0,
+
           bestellen: 0,
         },
       },
