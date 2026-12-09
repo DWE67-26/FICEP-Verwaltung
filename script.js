@@ -1799,11 +1799,8 @@ document.addEventListener("DOMContentLoaded", () => {
     stopBtn = null,
     startBtn = null,
   ) {
-    // 1. Prüfen, ob die Bibliothek im HTML richtig geladen wurde
     if (typeof Html5Qrcode === "undefined") {
-      alert(
-        "Fehler: Die Scanner-Bibliothek wurde nicht geladen! Bitte prüfe den <script>-Link im HTML.",
-      );
+      alert("Fehler: Die Scanner-Bibliothek wurde nicht geladen!");
       return;
     }
 
@@ -1814,15 +1811,49 @@ document.addEventListener("DOMContentLoaded", () => {
     if (startBtn) startBtn.style.display = "none";
     if (stopBtn) stopBtn.style.display = "inline-block";
 
-    html5QrCode = new Html5Qrcode(readerElementId);
+    // Nur relevante 1D-Barcodes prüfen (macht den Scanner deutlich schneller & genauer)
+    const erlaubteFormate = [
+      Html5QrcodeSupportedFormats.CODE_128,
+      Html5QrcodeSupportedFormats.CODE_39,
+      Html5QrcodeSupportedFormats.EAN_13,
+      Html5QrcodeSupportedFormats.EAN_8,
+      Html5QrcodeSupportedFormats.ITF,
+    ];
+
+    html5QrCode = new Html5Qrcode(readerElementId, {
+      formatsToSupport: erlaubteFormate,
+      verbose: false,
+    });
+
+    // Dynamische Scan-Box: 85% der Breite des Kamerabildes, schmales Querformat für Strichcodes
+    const qrboxFunktion = function (viewfinderWidth, viewfinderHeight) {
+      const boxBreite = Math.floor(viewfinderWidth * 0.85);
+      const boxHoehe = Math.floor(viewfinderHeight * 0.35);
+      return {
+        width: Math.max(boxBreite, 200),
+        height: Math.max(boxHoehe, 100),
+      };
+    };
+
+    const config = {
+      fps: 15,
+      qrbox: qrboxFunktion,
+      aspectRatio: 1.777778, // 16:9 Breitbild
+      experimentalFeatures: {
+        useBarCodeDetectorIfSupported: true, // Nutzt den schnellen nativen Handy-Chip-Scanner (Chrome/Android)
+      },
+      videoConstraints: {
+        facingMode: "environment",
+        width: { min: 1280, ideal: 1920 }, // Hohe Auflösung für feine Striche
+        height: { min: 720, ideal: 1080 },
+        advanced: [{ focusMode: "continuous" }], // Kontinuierlicher Autofokus
+      },
+    };
 
     html5QrCode
       .start(
         { facingMode: "environment" },
-        {
-          fps: 10,
-          qrbox: { width: 250, height: 120 },
-        },
+        config,
         (decodedText) => {
           const jetzt = Date.now();
           if (jetzt - letzterScanZeit < 2000) return;
@@ -1835,20 +1866,21 @@ document.addEventListener("DOMContentLoaded", () => {
           // Laufende Scan-Versuche ignorieren
         },
       )
+      .then(() => {
+        // Zusätzlicher Versuch, den Autofokus nach dem Start der Kamera aktiv zu erzwingen
+        try {
+          html5QrCode.applyVideoConstraints({
+            advanced: [{ focusMode: "continuous" }],
+          });
+        } catch (e) {
+          // Wird ignoriert, falls der Browser (z.B. älteres iOS) das nicht unterstützt
+        }
+      })
       .catch((err) => {
-        // Bei Fehler: Kamera-Box & Buttons sauber zurücksetzen
         readerEl.style.display = "none";
         if (startBtn) startBtn.style.display = "inline-block";
         if (stopBtn) stopBtn.style.display = "none";
-
-        alert(
-          "Kamera-Zugriff blockiert!\n\n" +
-            "Mögliche Gründe:\n" +
-            "1. Seite läuft nicht über https://\n" +
-            "2. Kamera-Berechtigung im Browser verweigert\n\n" +
-            "Details: " +
-            err,
-        );
+        alert("Kamera konnte nicht gestartet werden:\n" + err);
       });
   }
 
