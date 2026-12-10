@@ -1933,11 +1933,11 @@ document.addEventListener("DOMContentLoaded", () => {
               renderTable();
             }
             alert(
-              "✅ +1 eingebucht!\nTeil: ${treffer.compName} (${treffer.ampere})\nNeuer Bestand: ${treffer.neuerBestand}",
+              `✅ +1 eingebucht!\nTeil: ${treffer.compName} (${treffer.ampere})\nNeuer Bestand: ${treffer.neuerBestand}`,
             );
           } else {
             alert(
-              '❌ Barcode "${gescannterCode}" nicht gefunden.\nBitte zuerst im Admin-Bereich hinterlegen.',
+              `❌ Barcode "${gescannterCode}" nicht gefunden.\nBitte zuerst im Admin-Bereich hinterlegen.`,
             );
           }
         },

@@ -34,11 +34,23 @@
                 <button id="start-scan-btn" class="btn">📷 Barcode scannen (+1 Bestand)</button>
                 <button id="stop-scan-btn" class="btn" style="display: none; background-color: #dc3545;">❌ Kamera
                     schließen</button>
-                <div id="reader"
-                    style="width: 100%; max-width: 600px; margin: 1rem auto; display: none; border-radius: 8px; overflow: hidden;">
-                </div>
 
+                <div id="scanner-container"
+                    style="display: none; max-width: 500px; margin: 1rem auto; text-align: center;">
+                    <div style="position: relative; border-radius: 8px; overflow: hidden; border: 2px solid #007bff;">
+                        <video id="video-preview" style="width: 100%; display: block;"></video>
+                        <div
+                            style="position: absolute; top: 50%; left: 5%; right: 5%; height: 2px; background: rgba(255, 0, 0, 0.85); box-shadow: 0 0 8px red;">
+                        </div>
+                    </div>
+                    <div id="zoom-control-container" style="margin-top: 0.8rem; display: none;">
+                        <label for="camera-zoom" style="font-size: 0.9rem;">🔍 Zoom: </label>
+                        <input type="range" id="camera-zoom" min="1" max="5" step="0.2" value="2"
+                            style="width: 60%; vertical-align: middle;">
+                    </div>
+                </div>
             </div>
+
 
             <!-- Filter-Bereich -->
             <div class="filter-container">
@@ -88,10 +100,11 @@
     </main>
 
     <footer class="main-footer">
-        <p>&copy; 2027 DWE. Alle Rechte vorbehalten.</p>
+        <p>&copy; 2026 DWE. Alle Rechte vorbehalten.</p>
     </footer>
-    <script src="html5-qrcode.min.js"></script>
+    <script src="zxing.min.js"></script>
     <script src="script.js"></script>
+
 </body>
 
 </html>

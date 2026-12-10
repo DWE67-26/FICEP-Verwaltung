@@ -80,7 +80,21 @@
                     <button type="button" id="admin-scan-barcode-btn" class="btn"
                         style="padding: 0.5rem 1rem;">📷</button>
                 </div>
-                <div id="admin-reader" style="width: 100%; max-width: 500px; margin-top: 0.5rem; display: none;"></div>
+
+                <div id="admin-scanner-container"
+                    style="display: none; max-width: 400px; margin-top: 0.8rem; text-align: center;">
+                    <div style="position: relative; border-radius: 8px; overflow: hidden; border: 2px solid #007bff;">
+                        <video id="admin-video-preview" style="width: 100%; display: block;"></video>
+                        <div
+                            style="position: absolute; top: 50%; left: 5%; right: 5%; height: 2px; background: rgba(255, 0, 0, 0.85); box-shadow: 0 0 8px red;">
+                        </div>
+                    </div>
+                    <button type="button" id="admin-stop-scan-btn" class="btn"
+                        style="margin-top: 0.5rem; background-color: #dc3545; padding: 0.4rem 1rem; font-size: 0.9rem;">❌
+                        Kamera schließen</button>
+                </div>
+
+
 
             </div>
 
@@ -208,8 +222,9 @@
     </footer>
 
     <!-- JavaScript-Kopplung -->
-    <script src="html5-qrcode.min.js"></script>
+    <script src="zxing.min.js"></script>
     <script src="script.js"></script>
+
 </body>
 
 </html>
