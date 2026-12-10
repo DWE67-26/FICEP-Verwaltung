@@ -1788,134 +1788,119 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
   // ==========================================================================
-  // KAMERA BARCODE-SCANNER (LAGER & ADMIN)
+  // ZXING 1D-BARCODE SCANNER MIT ZOOM & ZIELLINIE (LAGER & ADMIN)
   // ==========================================================================
-  let html5QrCode = null;
-  let letzterScanZeit = 0; // Verhindert doppeltes Zählen innerhalb von 2 Sekunden
-
-  function starteKameraScanner(
-    readerElementId,
+  let codeReader = null;
+  let letzterScanZeit = 0;
+  function starteZxingScanner(
+    videoElementId,
+    containerId,
     onSuccessCallback,
     stopBtn = null,
     startBtn = null,
   ) {
-    if (typeof Html5Qrcode === "undefined") {
-      alert("Fehler: Die Scanner-Bibliothek wurde nicht geladen!");
+    if (typeof ZXing === "undefined") {
+      alert(
+        "Fehler: Die ZXing-Bibliothek wurde nicht geladen! Bitte prüfe den -Tag im HTML.",
+      );
       return;
     }
-
-    const readerEl = document.getElementById(readerElementId);
-    if (!readerEl) return;
-
-    readerEl.style.display = "block";
+    const container = document.getElementById(containerId);
+    const videoEl = document.getElementById(videoElementId);
+    if (!container || !videoEl) return;
+    container.style.display = "block";
     if (startBtn) startBtn.style.display = "none";
     if (stopBtn) stopBtn.style.display = "inline-block";
-
-    // Nur relevante 1D-Barcodes prüfen (macht den Scanner deutlich schneller & genauer)
-    const erlaubteFormate = [
-      Html5QrcodeSupportedFormats.CODE_128,
-      Html5QrcodeSupportedFormats.CODE_39,
-      Html5QrcodeSupportedFormats.EAN_13,
-      Html5QrcodeSupportedFormats.EAN_8,
-      Html5QrcodeSupportedFormats.ITF,
+    // Speziell auf 1D-Barcodes (Code 128, EAN, Code 39) optimieren
+    const hints = new Map();
+    const formats = [
+      ZXing.BarcodeFormat.CODE_128,
+      ZXing.BarcodeFormat.CODE_39,
+      ZXing.BarcodeFormat.EAN_13,
+      ZXing.BarcodeFormat.EAN_8,
+      ZXing.BarcodeFormat.ITF,
     ];
-
-    html5QrCode = new Html5Qrcode(readerElementId, {
-      formatsToSupport: erlaubteFormate,
-      verbose: false,
-    });
-
-    // Dynamische Scan-Box: 85% der Breite des Kamerabildes, schmales Querformat für Strichcodes
-    const qrboxFunktion = function (viewfinderWidth, viewfinderHeight) {
-      const boxBreite = Math.floor(viewfinderWidth * 0.85);
-      const boxHoehe = Math.floor(viewfinderHeight * 0.35);
-      return {
-        width: Math.max(boxBreite, 200),
-        height: Math.max(boxHoehe, 100),
-      };
-    };
-
-    const config = {
-      fps: 15,
-      qrbox: qrboxFunktion,
-      aspectRatio: 1.777778, // 16:9 Breitbild
-      experimentalFeatures: {
-        useBarCodeDetectorIfSupported: true, // Nutzt den schnellen nativen Handy-Chip-Scanner (Chrome/Android)
-      },
-      videoConstraints: {
+    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, formats);
+    hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+    codeReader = new ZXing.BrowserMultiFormatReader(hints);
+    const constraints = {
+      video: {
         facingMode: "environment",
-        width: { min: 1280, ideal: 1920 }, // Hohe Auflösung für feine Striche
-        height: { min: 720, ideal: 1080 },
-        advanced: [{ focusMode: "continuous" }], // Kontinuierlicher Autofokus
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
       },
     };
-
-    html5QrCode
-      .start(
-        { facingMode: "environment" },
-        config,
-        (decodedText) => {
+    codeReader
+      .decodeFromConstraints(constraints, videoElementId, (result, err) => {
+        if (result) {
           const jetzt = Date.now();
           if (jetzt - letzterScanZeit < 2000) return;
           letzterScanZeit = jetzt;
-
           if (navigator.vibrate) navigator.vibrate(100);
-          onSuccessCallback(decodedText.trim());
-        },
-        (errorMessage) => {
-          // Laufende Scan-Versuche ignorieren
-        },
-      )
-      .then(() => {
-        // Zusätzlicher Versuch, den Autofokus nach dem Start der Kamera aktiv zu erzwingen
-        try {
-          html5QrCode.applyVideoConstraints({
-            advanced: [{ focusMode: "continuous" }],
-          });
-        } catch (e) {
-          // Wird ignoriert, falls der Browser (z.B. älteres iOS) das nicht unterstützt
+          onSuccessCallback(result.getText().trim());
         }
       })
+      .then(() => {
+        // Zoom-Regler aktivieren, falls die Handykamera Zoom unterstützt
+        setTimeout(() => {
+          const stream = videoEl.srcObject;
+          if (stream) {
+            const track = stream.getVideoTracks()[0];
+            const capabilities = track.getCapabilities
+              ? track.getCapabilities()
+              : {};
+            const zoomContainer = document.getElementById(
+              "zoom-control-container",
+            );
+            const zoomSlider = document.getElementById("camera-zoom");
+            if (capabilities.zoom) {
+              // Direkt auf 2-fachen Zoom stellen (optimal für kleine Etiketten)
+              const startZoom = Math.min(2, capabilities.zoom.max);
+              track.applyConstraints({ advanced: [{ zoom: startZoom }] });
+              if (zoomContainer && zoomSlider) {
+                zoomContainer.style.display = "block";
+                zoomSlider.min = capabilities.zoom.min;
+                zoomSlider.max = Math.min(capabilities.zoom.max, 5);
+                zoomSlider.step = capabilities.zoom.step || 0.1;
+                zoomSlider.value = startZoom;
+                zoomSlider.oninput = () => {
+                  track.applyConstraints({
+                    advanced: [{ zoom: parseFloat(zoomSlider.value) }],
+                  });
+                };
+              }
+            }
+          }
+        }, 500);
+      })
       .catch((err) => {
-        readerEl.style.display = "none";
+        container.style.display = "none";
         if (startBtn) startBtn.style.display = "inline-block";
         if (stopBtn) stopBtn.style.display = "none";
         alert("Kamera konnte nicht gestartet werden:\n" + err);
       });
   }
-
-  function stoppeKameraScanner(
-    readerElementId,
-    stopBtn = null,
-    startBtn = null,
-  ) {
-    if (html5QrCode) {
-      html5QrCode
-        .stop()
-        .then(() => {
-          html5QrCode.clear();
-          const readerEl = document.getElementById(readerElementId);
-          if (readerEl) readerEl.style.display = "none";
-          if (startBtn) startBtn.style.display = "inline-block";
-          if (stopBtn) stopBtn.style.display = "none";
-        })
-        .catch((err) => console.error(err));
+  function stoppeZxingScanner(containerId, stopBtn = null, startBtn = null) {
+    if (codeReader) {
+      codeReader.reset();
+      codeReader = null;
     }
+    const container = document.getElementById(containerId);
+    if (container) container.style.display = "none";
+    if (startBtn) startBtn.style.display = "inline-block";
+    if (stopBtn) stopBtn.style.display = "none";
   }
-
   // --- 1. Scanner auf den Lager-Seiten (Bestand +1) ---
   const startScanBtn = document.getElementById("start-scan-btn");
   const stopScanBtn = document.getElementById("stop-scan-btn");
-
   if (startScanBtn && stopScanBtn) {
     startScanBtn.addEventListener("click", () => {
-      starteKameraScanner(
-        "reader",
+      starteZxingScanner(
+        "video-preview",
+        "scanner-container",
         (gescannterCode) => {
           const data = getMasterData();
           let treffer = null;
-
-          // Alle Systeme durchsuchen
           Object.entries(data).forEach(([sysKey, sysListe]) => {
             sysListe.forEach((zeile) => {
               Object.entries(zeile.komponenten).forEach(([compName, info]) => {
@@ -1934,11 +1919,8 @@ document.addEventListener("DOMContentLoaded", () => {
               });
             });
           });
-
           if (treffer) {
             saveMasterData(data);
-
-            // Falls das gescannte Teil zum aktuellen System auf der Seite gehört, Tabelle aktualisieren
             if (
               systemSelect &&
               Array.from(systemSelect.options).some(
@@ -1950,13 +1932,12 @@ document.addEventListener("DOMContentLoaded", () => {
               ampereSelect.value = treffer.ampere;
               renderTable();
             }
-
             alert(
-              `✅ +1 eingebucht!\nTeil: ${treffer.compName} (${treffer.ampere})\nNeuer Bestand: ${treffer.neuerBestand}`,
+              "✅ +1 eingebucht!\nTeil: ${treffer.compName} (${treffer.ampere})\nNeuer Bestand: ${treffer.neuerBestand}",
             );
           } else {
             alert(
-              `❌ Barcode "${gescannterCode}" nicht gefunden.\nBitte zuerst im Admin-Bereich hinterlegen.`,
+              '❌ Barcode "${gescannterCode}" nicht gefunden.\nBitte zuerst im Admin-Bereich hinterlegen.',
             );
           }
         },
@@ -1964,22 +1945,29 @@ document.addEventListener("DOMContentLoaded", () => {
         startScanBtn,
       );
     });
-
     stopScanBtn.addEventListener("click", () => {
-      stoppeKameraScanner("reader", stopScanBtn, startScanBtn);
+      stoppeZxingScanner("scanner-container", stopScanBtn, startScanBtn);
     });
   }
-
   // --- 2. Scanner im Admin-Bereich (Barcode in das Formular übernehmen) ---
   const adminScanBtn = document.getElementById("admin-scan-barcode-btn");
+  const adminStopScanBtn = document.getElementById("admin-stop-scan-btn");
   const adminBarcodeInput = document.getElementById("admin-comp-barcode");
-
   if (adminScanBtn && adminBarcodeInput) {
     adminScanBtn.addEventListener("click", () => {
-      starteKameraScanner("admin-reader", (gescannterCode) => {
-        adminBarcodeInput.value = gescannterCode;
-        stoppeKameraScanner("admin-reader");
-      });
+      starteZxingScanner(
+        "admin-video-preview",
+        "admin-scanner-container",
+        (gescannterCode) => {
+          adminBarcodeInput.value = gescannterCode;
+          stoppeZxingScanner("admin-scanner-container");
+        },
+      );
+    });
+  }
+  if (adminStopScanBtn) {
+    adminStopScanBtn.addEventListener("click", () => {
+      stoppeZxingScanner("admin-scanner-container");
     });
   }
 });
