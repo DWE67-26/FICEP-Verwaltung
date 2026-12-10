@@ -1788,10 +1788,13 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
   // ==========================================================================
-  // ZXING 1D-BARCODE SCANNER MIT ZOOM & ZIELLINIE (LAGER & ADMIN)
+  // ZXING 1D-BARCODE SCANNER (MIT PRÜFZIFFER & DOPPEL-VERIFIZIERUNG)
   // ==========================================================================
   let codeReader = null;
   let letzterScanZeit = 0;
+  let letzterGelesenerWert = "";
+  let bestaetigungsZaehler = 0;
+
   function starteZxingScanner(
     videoElementId,
     containerId,
@@ -1801,28 +1804,33 @@ document.addEventListener("DOMContentLoaded", () => {
   ) {
     if (typeof ZXing === "undefined") {
       alert(
-        "Fehler: Die ZXing-Bibliothek wurde nicht geladen! Bitte prüfe den -Tag im HTML.",
+        "Fehler: Die ZXing-Bibliothek wurde nicht geladen! Bitte prüfe den <script>-Tag im HTML.",
       );
       return;
     }
+
     const container = document.getElementById(containerId);
     const videoEl = document.getElementById(videoElementId);
     if (!container || !videoEl) return;
+
     container.style.display = "block";
     if (startBtn) startBtn.style.display = "none";
     if (stopBtn) stopBtn.style.display = "inline-block";
-    // Speziell auf 1D-Barcodes (Code 128, EAN, Code 39) optimieren
+
+    // Nur Formate MIT Prüfziffer erlauben (verhindert falsche Zahlen bei Unschärfe!)
     const hints = new Map();
     const formats = [
       ZXing.BarcodeFormat.CODE_128,
-      ZXing.BarcodeFormat.CODE_39,
       ZXing.BarcodeFormat.EAN_13,
       ZXing.BarcodeFormat.EAN_8,
-      ZXing.BarcodeFormat.ITF,
     ];
     hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, formats);
     hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+
     codeReader = new ZXing.BrowserMultiFormatReader(hints);
+    letzterGelesenerWert = "";
+    bestaetigungsZaehler = 0;
+
     const constraints = {
       video: {
         facingMode: "environment",
@@ -1830,18 +1838,33 @@ document.addEventListener("DOMContentLoaded", () => {
         height: { ideal: 1080 },
       },
     };
+
     codeReader
       .decodeFromConstraints(constraints, videoElementId, (result, err) => {
         if (result) {
+          const aktuellerText = result.getText().trim();
+
+          // Doppel-Prüfung: Code muss 2x identisch gelesen werden, bevor er akzeptiert wird
+          if (aktuellerText === letzterGelesenerWert) {
+            bestaetigungsZaehler++;
+          } else {
+            letzterGelesenerWert = aktuellerText;
+            bestaetigungsZaehler = 1;
+            return;
+          }
+
+          if (bestaetigungsZaehler < 2) return;
+
           const jetzt = Date.now();
-          if (jetzt - letzterScanZeit < 2000) return;
+          if (jetzt - letzterScanZeit < 2500) return;
           letzterScanZeit = jetzt;
+          bestaetigungsZaehler = 0;
+
           if (navigator.vibrate) navigator.vibrate(100);
-          onSuccessCallback(result.getText().trim());
+          onSuccessCallback(aktuellerText);
         }
       })
       .then(() => {
-        // Zoom-Regler aktivieren, falls die Handykamera Zoom unterstützt
         setTimeout(() => {
           const stream = videoEl.srcObject;
           if (stream) {
@@ -1853,16 +1876,18 @@ document.addEventListener("DOMContentLoaded", () => {
               "zoom-control-container",
             );
             const zoomSlider = document.getElementById("camera-zoom");
+
             if (capabilities.zoom) {
-              // Direkt auf 2-fachen Zoom stellen (optimal für kleine Etiketten)
               const startZoom = Math.min(2, capabilities.zoom.max);
               track.applyConstraints({ advanced: [{ zoom: startZoom }] });
+
               if (zoomContainer && zoomSlider) {
                 zoomContainer.style.display = "block";
                 zoomSlider.min = capabilities.zoom.min;
                 zoomSlider.max = Math.min(capabilities.zoom.max, 5);
                 zoomSlider.step = capabilities.zoom.step || 0.1;
                 zoomSlider.value = startZoom;
+
                 zoomSlider.oninput = () => {
                   track.applyConstraints({
                     advanced: [{ zoom: parseFloat(zoomSlider.value) }],
@@ -1890,9 +1915,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (startBtn) startBtn.style.display = "inline-block";
     if (stopBtn) stopBtn.style.display = "none";
   }
+
   // --- 1. Scanner auf den Lager-Seiten (Bestand +1) ---
   const startScanBtn = document.getElementById("start-scan-btn");
   const stopScanBtn = document.getElementById("stop-scan-btn");
+
   if (startScanBtn && stopScanBtn) {
     startScanBtn.addEventListener("click", () => {
       starteZxingScanner(
@@ -1901,12 +1928,28 @@ document.addEventListener("DOMContentLoaded", () => {
         (gescannterCode) => {
           const data = getMasterData();
           let treffer = null;
+
+          // Auch führende Buchstaben (z.B. "P5397486" -> "5397486") abfangen
+          const bereinigterCode = gescannterCode.replace(/^[A-Z]+/i, "");
+
           Object.entries(data).forEach(([sysKey, sysListe]) => {
             sysListe.forEach((zeile) => {
               Object.entries(zeile.komponenten).forEach(([compName, info]) => {
                 if (
-                  info.barcode === gescannterCode ||
-                  info.artnr === gescannterCode
+                  info.barcode &&
+                  (info.barcode === gescannterCode ||
+                    info.barcode === bereinigterCode)
+                ) {
+                  info.bestand = (info.bestand || 0) + 1;
+                  treffer = {
+                    sysKey,
+                    ampere: zeile.ampere,
+                    compName,
+                    neuerBestand: info.bestand,
+                  };
+                } else if (
+                  info.artnr === gescannterCode ||
+                  info.artnr === bereinigterCode
                 ) {
                   info.bestand = (info.bestand || 0) + 1;
                   treffer = {
@@ -1919,8 +1962,10 @@ document.addEventListener("DOMContentLoaded", () => {
               });
             });
           });
+
           if (treffer) {
             saveMasterData(data);
+
             if (
               systemSelect &&
               Array.from(systemSelect.options).some(
@@ -1932,12 +1977,13 @@ document.addEventListener("DOMContentLoaded", () => {
               ampereSelect.value = treffer.ampere;
               renderTable();
             }
+
             alert(
               `✅ +1 eingebucht!\nTeil: ${treffer.compName} (${treffer.ampere})\nNeuer Bestand: ${treffer.neuerBestand}`,
             );
           } else {
             alert(
-              `❌ Barcode "${gescannterCode}" nicht gefunden.\nBitte zuerst im Admin-Bereich hinterlegen.`,
+              `❌ Gescannter Code: "${gescannterCode}"\nNicht in der Datenbank gefunden. Bitte zuerst im Admin-Bereich per Kamera hinterlegen.`,
             );
           }
         },
@@ -1945,6 +1991,7 @@ document.addEventListener("DOMContentLoaded", () => {
         startScanBtn,
       );
     });
+
     stopScanBtn.addEventListener("click", () => {
       stoppeZxingScanner("scanner-container", stopScanBtn, startScanBtn);
     });
@@ -1953,6 +2000,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const adminScanBtn = document.getElementById("admin-scan-barcode-btn");
   const adminStopScanBtn = document.getElementById("admin-stop-scan-btn");
   const adminBarcodeInput = document.getElementById("admin-comp-barcode");
+
   if (adminScanBtn && adminBarcodeInput) {
     adminScanBtn.addEventListener("click", () => {
       starteZxingScanner(
@@ -1965,6 +2013,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     });
   }
+
   if (adminStopScanBtn) {
     adminStopScanBtn.addEventListener("click", () => {
       stoppeZxingScanner("admin-scanner-container");
